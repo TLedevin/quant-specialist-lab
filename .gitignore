@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+# Runtime artefacts (production runs, backtests, local state)
+var/
+outputs/
