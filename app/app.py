@@ -5,9 +5,16 @@ Lancement : uv run streamlit run app/app.py
 Chaque bloc du programme deviendra une page. Pour l'instant : bloc 1.
 """
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+
+# Rend le package `qsl` importable même s'il n'est pas installé
+# (cas de Streamlit Community Cloud, qui ne fait pas forcément `uv sync`).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from qsl.data import load
 from qsl.stats import (
@@ -62,7 +69,7 @@ with tab_prices:
                            showarrow=False, font_color="red", yanchor="bottom")
     fig.update_yaxes(type="log" if log_scale else "linear", title="Prix ($)")
     fig.update_layout(height=450, legend={"orientation": "h", "y": -0.15})
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     divs = dividend[ticker][dividend[ticker] > 0]
     c1, c2, c3 = st.columns(3)
@@ -81,12 +88,12 @@ with tab_returns:
         "Vol quotidienne": daily_volatility(returns),
         "Vol annualisée": annualized_volatility(returns),
     })
-    st.dataframe(summary.style.format("{:.1%}"), use_container_width=True)
+    st.dataframe(summary.style.format("{:.1%}"), width="stretch")
 
     st.subheader(f"{ticker} : rendements quotidiens")
     fig = go.Figure(go.Bar(x=returns.index, y=returns[ticker], marker_line_width=0))
     fig.update_yaxes(tickformat=".0%", title="Rendement du jour")
     fig.update_layout(height=350, bargap=0)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption("Remarquez les périodes agitées qui se regroupent (2020, 2022) : "
                "c'est le clustering de volatilité, qu'on étudiera juste après.")
