@@ -12,7 +12,6 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from scipy import stats
 
 # Rend le package `qsl` importable même s'il n'est pas installé
 # (cas de Streamlit Community Cloud, qui ne fait pas forcément `uv sync`).
@@ -32,6 +31,7 @@ from qsl.stylized import (
     extreme_days,
     skewness,
     standardize,
+    student_reference_density,
 )
 
 st.set_page_config(page_title="Quant Specialist Lab", layout="wide")
@@ -139,24 +139,44 @@ with tab_facts:
             "($1^3 = 1$, $3^3 = 27$, $5^3 = 125$). La mesure dépend donc fortement de quelques jours."
         )
 
-    st.markdown("**Distribution des rendements standardisés vs loi normale**")
+    st.markdown("**Distribution des rendements standardisés vs lois de référence**")
     log_y = st.toggle("Échelle logarithmique (pour voir les queues)", value=True)
+    references = {  # alpha -> (libellé, couleur)
+        1: ("α = 1 : rien n'existe, même pas la moyenne", "#7b1fa2"),
+        2: ("α = 2 : moyenne seulement", "#e65100"),
+        3: ("α = 3 : moyenne et variance", "#2e7d32"),
+        4: ("α = 4 : + skewness", "#00838f"),
+    }
+    shown = st.multiselect(
+        "Lois de Student d'exposant de queue α", options=list(references),
+        default=[2, 3, 4], format_func=lambda a: references[a][0],
+    )
     z = standardize(r)
-    grid = np.linspace(-8, 8, 400)
+    grid = np.linspace(-10, 10, 801)
     bin_width = 0.25
     fig = go.Figure()
     fig.add_histogram(x=z, xbins={"start": -12, "end": 12, "size": bin_width},
-                      histnorm="probability density", name="Rendements réels")
-    fig.add_scatter(x=grid, y=stats.norm.pdf(grid), name="Loi normale", line_color="red")
+                      histnorm="probability density", name="Rendements réels",
+                      marker_color="#90a4ae")
+    fig.add_scatter(x=grid, y=student_reference_density(z, np.inf, grid),
+                    name="Loi normale (α = ∞ : tout existe)", line_color="red")
+    for alpha in sorted(shown):
+        label, color = references[alpha]
+        fig.add_scatter(x=grid, y=student_reference_density(z, alpha, grid), name=label,
+                        line={"color": color, "dash": "dash"})
     fig.update_xaxes(title="Rendement en nombre de σ", range=[-10, 10])
     if log_y:
         fig.update_yaxes(type="log", range=[-5, 0], title="Densité (échelle log)")
     else:
         fig.update_yaxes(title="Densité")
-    fig.update_layout(height=380, bargap=0.05, legend={"orientation": "h", "y": -0.2})
+    fig.update_layout(height=480, bargap=0.05, legend={"orientation": "h", "y": -0.3})
     st.plotly_chart(fig, width="stretch")
-    st.caption("En échelle log, la courbe rouge plonge vers 0 au-delà de ±4σ, "
-               "alors que des jours réels continuent d'y apparaître : ce sont les queues épaisses.")
+    st.caption(
+        "Chaque courbe a le même cœur que les données (même écart interquartile) ; seules "
+        "les queues diffèrent. Repérez la courbe que suivent les barres grises loin du centre : "
+        "son α indique quels moments ont un sens pour cette action. Les moments d'ordre p "
+        "n'existent que si p < α (moyenne : p = 1, variance : 2, skewness : 3, kurtosis : 4)."
+    )
 
     st.markdown("**Autocorrélation : le signe est imprévisible, la taille ne l'est pas**")
     acf = pd.DataFrame({"r (signe et taille)": autocorrelation(r),

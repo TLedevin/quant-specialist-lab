@@ -41,6 +41,21 @@ def extreme_days(returns, k: float = 4.0):
     return observed, expected
 
 
+def student_reference_density(z: pd.Series, alpha: float, grid: np.ndarray) -> np.ndarray:
+    """Densité d'une loi de Student d'exposant de queue alpha (= ses degrés de liberté),
+    mise à l'échelle des données z, évaluée sur `grid`.
+
+    On ne peut pas caler l'échelle sur l'écart-type : pour alpha <= 2, la variance
+    de la loi est infinie. On cale donc sur l'écart interquartile (Q3 - Q1), qui
+    existe pour toutes les lois : la courbe a la même « largeur de cœur » que les
+    données, et seules ses queues diffèrent.
+    """
+    data_iqr = z.quantile(0.75) - z.quantile(0.25)
+    student_iqr = stats.t.ppf(0.75, alpha) - stats.t.ppf(0.25, alpha)
+    scale = data_iqr / student_iqr
+    return stats.t.pdf(grid / scale, alpha) / scale
+
+
 def autocorrelation(series: pd.Series, max_lag: int = 60) -> pd.Series:
     """Corrélation entre la série et elle-même décalée de 1, 2, ..., max_lag jours.
 
