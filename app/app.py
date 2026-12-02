@@ -121,6 +121,24 @@ with tab_facts:
     c3.metric("Jours au-delà de 4σ", f"{observed}", f"{expected:.2f} attendus si normale",
               delta_color="off")
 
+    with st.expander("Définition : la skewness (asymétrie)"):
+        st.markdown("Pour une variable aléatoire $X$ de moyenne $\\mu$ et d'écart-type $\\sigma$ :")
+        st.latex(r"\gamma_1 = \mathbb{E}\left[\left(\frac{X-\mu}{\sigma}\right)^3\right]"
+                 r"= \frac{\mathbb{E}\left[(X-\mu)^3\right]}{\sigma^3}")
+        st.markdown("Estimée sur $n$ rendements $r_1, \\dots, r_n$ de moyenne $\\bar r$ "
+                    "et d'écart-type $s$ (code : `qsl.stylized.skewness`) :")
+        st.latex(r"\hat\gamma_1 = \frac{1}{n}\sum_{i=1}^{n} z_i^3"
+                 r"\qquad\text{avec}\qquad z_i = \frac{r_i - \bar r}{s}")
+        st.markdown(
+            "- **Signe** : $\\gamma_1 < 0$ → longue queue à gauche (quelques jours très en "
+            "dessous de la moyenne, la plupart un peu au-dessus) ; $\\gamma_1 > 0$ → l'inverse.\n"
+            "- **Loi normale** (centrée ou décalée) : $\\gamma_1 = 0$.\n"
+            "- **Invariances** : ajouter une constante à $X$ ou le multiplier par $a > 0$ ne change "
+            "pas $\\gamma_1$ ; changer $X$ en $-X$ change son signe.\n"
+            "- **Pourquoi le cube** : il garde le signe des écarts et amplifie les extrêmes "
+            "($1^3 = 1$, $3^3 = 27$, $5^3 = 125$). La mesure dépend donc fortement de quelques jours."
+        )
+
     st.markdown("**Distribution des rendements standardisés vs loi normale**")
     log_y = st.toggle("Échelle logarithmique (pour voir les queues)", value=True)
     z = standardize(r)
