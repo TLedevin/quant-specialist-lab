@@ -6,20 +6,20 @@ pour se préparer à un poste de Quant Specialist.
 ## Installation
 
 ```bash
-pip install -e ".[dev]" yfinance
+uv sync
 ```
 
 ## Étape 1 : prix, ajustements, rendements et volatilités
 
 ```bash
-python scripts/download_raw.py   # données brutes Yahoo -> data/raw/ (déjà fournies)
-python scripts/analyze.py        # ajustement + rendements + volatilités
-pytest                           # tests de l'ajustement
+uv run scripts/download_raw.py   # données Yahoo -> data/raw/ (déjà fournies)
+uv run scripts/analyze.py        # rendements et volatilités sur Adj Close
+uv run pytest                    # vérifie que Adj Close de Yahoo est juste
 ```
 
 | Fichier | Rôle |
 |---|---|
-| `scripts/download_raw.py` | Reconstitue les prix réellement cotés, les dividendes et les splits |
-| `src/qsl/adjust.py` | Ajuste les prix des dividendes et des splits |
+| `scripts/download_raw.py` | Récupère les prix réellement cotés, les dividendes, les splits et `Adj Close` |
+| `scripts/analyze.py` | Rendements et volatilités sur `Adj Close` |
 | `src/qsl/stats.py` | Rendements simples/log, rendement total et annualisé, volatilité |
-| `tests/test_adjust.py` | Vérifie l'ajustement sur des exemples calculés à la main |
+| `tests/test_yahoo_adj_close.py` | Recalcule l'ajustement à partir des données brutes et le compare à `Adj Close` |

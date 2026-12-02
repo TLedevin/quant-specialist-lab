@@ -14,7 +14,7 @@ On reconstruit donc les vrais prix cotés en annulant l'ajustement des splits :
 Exemple NVDA : split 10 pour 1 le 10/06/2024. Le 07/06/2024, Yahoo affiche
 120,89 $ alors que l'action cotait réellement 1 208,88 $.
 
-Usage : python scripts/download_raw.py
+Usage : uv run scripts/download_raw.py
 """
 
 from pathlib import Path

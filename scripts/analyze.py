@@ -1,13 +1,14 @@
-"""Applique l'ajustement aux données réelles et calcule rendements et volatilités.
+"""Rendements et volatilités sur les prix ajustés de Yahoo (`Adj Close`).
 
-Usage : python scripts/analyze.py
+La justesse de `Adj Close` est vérifiée par tests/test_yahoo_adj_close.py.
+
+Usage : uv run scripts/analyze.py
 """
 
 from pathlib import Path
 
 import pandas as pd
 
-from qsl.adjust import adjust_prices
 from qsl.stats import (
     annualized_return,
     annualized_volatility,
@@ -24,17 +25,10 @@ def load(name: str) -> pd.DataFrame:
 
 
 def main() -> None:
-    close, dividend, split = load("close"), load("dividend"), load("split")
-    yahoo = load("yahoo_adj_close")
+    close = load("close")  # prix réellement cotés, pour comparaison
+    adjusted = load("yahoo_adj_close")
 
-    adjusted = adjust_prices(close, dividend, split)
-
-    # 1. Vérification : notre ajustement doit coïncider avec celui de Yahoo.
-    max_gap = ((adjusted / yahoo - 1).abs().max() * 100).round(4)
-    print("Écart maximal avec le prix ajusté de Yahoo (%) :")
-    print(max_gap.to_string(), "\n")
-
-    # 2. Ce que l'ajustement change : rendement brut vs ajusté.
+    # Ce que l'ajustement change : pire jour sur prix bruts vs ajustés.
     raw_r, adj_r = simple_returns(close), simple_returns(adjusted)
     print("Pire jour, prix bruts vs ajustés :")
     print(pd.DataFrame({
@@ -43,7 +37,6 @@ def main() -> None:
         "pire jour ajusté": adj_r.min().map("{:.1%}".format),
     }).to_string(), "\n")
 
-    # 3. Les statistiques de la période.
     summary = pd.DataFrame({
         "rendement total (brut)": total_return(close),
         "rendement total (ajusté)": total_return(adjusted),
