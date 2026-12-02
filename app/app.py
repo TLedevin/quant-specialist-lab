@@ -153,7 +153,17 @@ with tab_facts:
     )
     z = standardize(r)
     grid = np.linspace(-10, 10, 801)
-    bin_width = 0.25
+    # Règle de Freedman-Diaconis : largeur de case = 2 x écart interquartile x n^(-1/3).
+    fd_width = 2 * (z.quantile(0.75) - z.quantile(0.25)) * len(z) ** (-1 / 3)
+    bin_width = st.select_slider(
+        "Largeur des barres (en σ)", options=[0.05, 0.1, 0.15, 0.25, 0.5, 1.0], value=0.25,
+        help=f"Règle de Freedman-Diaconis pour ces données : ≈ {fd_width:.2f} σ. "
+             "Barres fines = plus de détail mais plus de bruit ; barres larges = l'inverse.",
+    )
+    n_bars = (np.floor(z / bin_width)).nunique()
+    one_day = 1 / (len(z) * bin_width)  # hauteur d'une barre qui ne contient qu'un seul jour
+    st.caption(f"{n_bars} barres non vides pour {len(z)} jours. Une barre d'un seul jour a une "
+               f"hauteur de {one_day:.4f} : c'est le plancher visible dans les queues.")
     fig = go.Figure()
     fig.add_histogram(x=z, xbins={"start": -12, "end": 12, "size": bin_width},
                       histnorm="probability density", name="Rendements réels",
