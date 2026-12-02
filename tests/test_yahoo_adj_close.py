@@ -9,15 +9,7 @@ Rappel de la méthode : pour un événement à la date e,
 et prix_ajusté(t) = prix_brut(t) x produit des facteurs des événements APRÈS t.
 """
 
-from pathlib import Path
-
-import pandas as pd
-
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
-
-
-def load(name: str) -> pd.DataFrame:
-    return pd.read_csv(RAW / f"{name}.csv", index_col=0, parse_dates=True)
+from qsl.data import load
 
 
 def test_yahoo_adj_close_matches_our_adjustment():

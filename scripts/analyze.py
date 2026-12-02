@@ -5,10 +5,9 @@ La justesse de `Adj Close` est vérifiée par tests/test_yahoo_adj_close.py.
 Usage : uv run scripts/analyze.py
 """
 
-from pathlib import Path
-
 import pandas as pd
 
+from qsl.data import load
 from qsl.stats import (
     annualized_return,
     annualized_volatility,
@@ -16,12 +15,6 @@ from qsl.stats import (
     simple_returns,
     total_return,
 )
-
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
-
-
-def load(name: str) -> pd.DataFrame:
-    return pd.read_csv(RAW / f"{name}.csv", index_col=0, parse_dates=True)
 
 
 def main() -> None:

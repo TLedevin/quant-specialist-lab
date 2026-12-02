@@ -9,6 +9,12 @@ pour se préparer à un poste de Quant Specialist.
 uv sync
 ```
 
+## Application de visualisation
+
+```bash
+uv run streamlit run app/app.py   # puis ouvrir http://localhost:8501
+```
+
 ## Étape 1 : prix, ajustements, rendements et volatilités
 
 ```bash
@@ -23,3 +29,5 @@ uv run pytest                    # vérifie que Adj Close de Yahoo est juste
 | `scripts/analyze.py` | Rendements et volatilités sur `Adj Close` |
 | `src/qsl/stats.py` | Rendements simples/log, rendement total et annualisé, volatilité |
 | `tests/test_yahoo_adj_close.py` | Recalcule l'ajustement à partir des données brutes et le compare à `Adj Close` |
+| `src/qsl/data.py` | Chargement des tables de `data/raw/` |
+| `app/app.py` | Application Streamlit : une page par bloc du programme |
