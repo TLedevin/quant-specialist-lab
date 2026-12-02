@@ -31,3 +31,5 @@ uv run pytest                    # vérifie que Adj Close de Yahoo est juste
 | `tests/test_yahoo_adj_close.py` | Recalcule l'ajustement à partir des données brutes et le compare à `Adj Close` |
 | `src/qsl/data.py` | Chargement des tables de `data/raw/` |
 | `app/app.py` | Application Streamlit : une page par bloc du programme |
+| `src/qsl/stylized.py` | Bloc 1 · faits stylisés : skewness, kurtosis, jours extrêmes, autocorrélation |
+| `tests/test_stylized.py` | Vérifie ces mesures sur une loi normale et une loi de Student simulées |

@@ -8,9 +8,11 @@ Chaque bloc du programme deviendra une page. Pour l'instant : bloc 1.
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from scipy import stats
 
 # Rend le package `qsl` importable même s'il n'est pas installé
 # (cas de Streamlit Community Cloud, qui ne fait pas forcément `uv sync`).
@@ -23,6 +25,13 @@ from qsl.stats import (
     daily_volatility,
     simple_returns,
     total_return,
+)
+from qsl.stylized import (
+    autocorrelation,
+    excess_kurtosis,
+    extreme_days,
+    skewness,
+    standardize,
 )
 
 st.set_page_config(page_title="Quant Specialist Lab", layout="wide")
@@ -53,7 +62,9 @@ adjusted = window(data["yahoo_adj_close"])
 dividend = window(data["dividend"])
 split = window(data["split"])
 
-tab_prices, tab_returns = st.tabs(["Prix bruts vs ajustés", "Rendements et volatilité"])
+tab_prices, tab_returns, tab_facts = st.tabs(
+    ["Prix bruts vs ajustés", "Rendements et volatilité", "Faits stylisés"]
+)
 
 # --- Onglet 1 : l'effet de l'ajustement ---
 with tab_prices:
@@ -97,3 +108,51 @@ with tab_returns:
     st.plotly_chart(fig, width="stretch")
     st.caption("Remarquez les périodes agitées qui se regroupent (2020, 2022) : "
                "c'est le clustering de volatilité, qu'on étudiera juste après.")
+
+# --- Onglet 3 : faits stylisés (bloc 1, notion 1) ---
+with tab_facts:
+    r = simple_returns(adjusted)[ticker]
+
+    st.subheader(f"{ticker} : les rendements suivent-ils une loi normale ?")
+    observed, expected = extreme_days(r, k=4)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Skewness (normale : 0)", f"{skewness(r):.2f}")
+    c2.metric("Kurtosis en excès (normale : 0)", f"{excess_kurtosis(r):.1f}")
+    c3.metric("Jours au-delà de 4σ", f"{observed}", f"{expected:.2f} attendus si normale",
+              delta_color="off")
+
+    st.markdown("**Distribution des rendements standardisés vs loi normale**")
+    log_y = st.toggle("Échelle logarithmique (pour voir les queues)", value=True)
+    z = standardize(r)
+    grid = np.linspace(-8, 8, 400)
+    bin_width = 0.25
+    fig = go.Figure()
+    fig.add_histogram(x=z, xbins={"start": -12, "end": 12, "size": bin_width},
+                      histnorm="probability density", name="Rendements réels")
+    fig.add_scatter(x=grid, y=stats.norm.pdf(grid), name="Loi normale", line_color="red")
+    fig.update_xaxes(title="Rendement en nombre de σ", range=[-10, 10])
+    if log_y:
+        fig.update_yaxes(type="log", range=[-5, 0], title="Densité (échelle log)")
+    else:
+        fig.update_yaxes(title="Densité")
+    fig.update_layout(height=380, bargap=0.05, legend={"orientation": "h", "y": -0.2})
+    st.plotly_chart(fig, width="stretch")
+    st.caption("En échelle log, la courbe rouge plonge vers 0 au-delà de ±4σ, "
+               "alors que des jours réels continuent d'y apparaître : ce sont les queues épaisses.")
+
+    st.markdown("**Autocorrélation : le signe est imprévisible, la taille ne l'est pas**")
+    acf = pd.DataFrame({"r (signe et taille)": autocorrelation(r),
+                        "|r| (taille seulement)": autocorrelation(r.abs())})
+    band = 2 / np.sqrt(len(r))  # seuil de significativité à 95 % pour un bruit pur
+    fig = go.Figure()
+    for col in acf:
+        fig.add_bar(x=acf.index, y=acf[col], name=col)
+    for y in (band, -band):
+        fig.add_hline(y=y, line_dash="dot", line_color="grey")
+    fig.update_xaxes(title="Décalage (jours)")
+    fig.update_yaxes(title="Autocorrélation")
+    fig.update_layout(height=350, barmode="group", legend={"orientation": "h", "y": -0.25})
+    st.plotly_chart(fig, width="stretch")
+    st.caption("Pointillés : zone où une autocorrélation est indiscernable du hasard. "
+               "Celle de r y reste presque toujours ; celle de |r| en sort largement "
+               "et décroît lentement : c'est le clustering de volatilité.")
