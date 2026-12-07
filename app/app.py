@@ -5,6 +5,7 @@ Lancement : uv run streamlit run app/app.py
 Chaque bloc du programme deviendra une page. Pour l'instant : bloc 1.
 """
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -16,6 +17,15 @@ import streamlit as st
 # Rend le package `qsl` importable même s'il n'est pas installé
 # (cas de Streamlit Community Cloud, qui ne fait pas forcément `uv sync`).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+# Streamlit ne recharge que app.py quand le code change : sans ça, Streamlit Cloud
+# garde en mémoire l'ancienne version de nos modules après un push.
+import qsl.data
+import qsl.stats
+import qsl.stylized
+
+for _module in (qsl.data, qsl.stats, qsl.stylized):
+    importlib.reload(_module)
 
 from qsl.data import load
 from qsl.stats import (
