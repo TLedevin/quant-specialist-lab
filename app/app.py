@@ -94,12 +94,35 @@ with tab_returns:
 
     st.subheader("Statistiques de la période (prix ajustés)")
     summary = pd.DataFrame({
-        "Rendement total": total_return(adjusted),
+        "Rendement quotidien moyen": returns.mean(),
         "Rendement annualisé": annualized_return(adjusted),
         "Vol quotidienne": daily_volatility(returns),
         "Vol annualisée": annualized_volatility(returns),
     })
-    st.dataframe(summary.style.format("{:.1%}"), width="stretch")
+    st.dataframe(
+        summary.style.format("{:.1%}").format("{:.3%}", subset=["Rendement quotidien moyen"]),
+        width="stretch",
+    )
+
+    with st.expander("Définitions des termes du tableau"):
+        st.markdown(
+            "Notations : $f(t)$ = prix ajusté, $n$ = nombre de rendements quotidiens "
+            "$r_1, \\dots, r_n$ sur la période choisie."
+        )
+        st.markdown("**Rendement quotidien** du jour $i$ :")
+        st.latex(r"r_i = \frac{f(t_i)}{f(t_{i-1})} - 1")
+        st.markdown("**Rendement quotidien moyen** : la moyenne arithmétique des rendements du jour.")
+        st.latex(r"\bar r = \frac{1}{n}\sum_{i=1}^{n} r_i")
+        st.markdown("**Rendement annualisé** (CAGR) : le rendement constant par an qui donnerait "
+                    "la même richesse finale (≈ 252 jours de bourse par an).")
+        st.latex(r"R_{\text{annuel}} = \left(\frac{f(t_n)}{f(t_0)}\right)^{252/n} - 1")
+        st.markdown("**Volatilité quotidienne** : l'écart-type des rendements quotidiens, "
+                    "c'est-à-dire l'amplitude typique d'un mouvement autour de la moyenne.")
+        st.latex(r"\sigma = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}\left(r_i - \bar r\right)^2}")
+        st.markdown("**Volatilité annualisée** : la volatilité quotidienne ramenée à un an. "
+                    "On multiplie par $\\sqrt{252}$ car, si les rendements sont indépendants, "
+                    "les variances s'additionnent.")
+        st.latex(r"\sigma_{\text{annuelle}} = \sigma \times \sqrt{252}")
 
     st.subheader(f"{ticker} : rendements quotidiens")
     fig = go.Figure(go.Bar(x=returns.index, y=returns[ticker], marker_line_width=0))
