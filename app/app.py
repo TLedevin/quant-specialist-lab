@@ -22,6 +22,7 @@ from qsl.stats import (
     annualized_return,
     annualized_volatility,
     daily_volatility,
+    mean_vs_irr_by_frequency,
     simple_returns,
     total_return,
 )
@@ -123,6 +124,27 @@ with tab_returns:
                     "On multiplie par $\\sqrt{252}$ car, si les rendements sont indépendants, "
                     "les variances s'additionnent.")
         st.latex(r"\sigma_{\text{annuelle}} = \sigma \times \sqrt{252}")
+
+    st.subheader(f"{ticker} : rendement moyen vs TRI selon la période de mesure")
+    by_freq = mean_vs_irr_by_frequency(adjusted[ticker])
+    st.dataframe(
+        by_freq.style.format("{:.2%}").format("{:.0f}", subset=["Nb de périodes"]),
+        width="stretch",
+    )
+    fig = go.Figure()
+    fig.add_bar(x=by_freq.index, y=by_freq["Moyenne annualisée"],
+                name="Moyenne arithmétique (annualisée)")
+    fig.add_bar(x=by_freq.index, y=by_freq["TRI annualisé"], name="TRI (annualisé) = CAGR")
+    fig.update_yaxes(tickformat=".0%", title="Rendement annualisé")
+    fig.update_layout(height=330, barmode="group", legend={"orientation": "h", "y": -0.2})
+    st.plotly_chart(fig, width="stretch")
+    st.caption(
+        "Le TRI annualisé est identique quelle que soit la fréquence : c'est le CAGR. "
+        "La moyenne arithmétique le dépasse (écart ≈ σ²/2 par période, la « volatility "
+        "drag ») et s'en rapproche quand les périodes s'allongent. Sur une seule période, "
+        "les deux sont égaux au rendement total. Avec peu de périodes (annuel : ~12), la "
+        "moyenne devient bruitée et la convergence n'est plus régulière."
+    )
 
     st.subheader(f"{ticker} : rendements quotidiens")
     fig = go.Figure(go.Bar(x=returns.index, y=returns[ticker], marker_line_width=0))
