@@ -31,8 +31,9 @@ from qsl.data import load
 from qsl.stats import (
     annualized_return,
     annualized_volatility,
+    continuous_growth_rate,
     daily_volatility,
-    mean_vs_irr_by_frequency,
+    rates_per_unit_time,
     simple_returns,
     total_return,
 )
@@ -135,25 +136,32 @@ with tab_returns:
                     "les variances s'additionnent.")
         st.latex(r"\sigma_{\text{annuelle}} = \sigma \times \sqrt{252}")
 
-    st.subheader(f"{ticker} : rendement moyen vs TRI selon la période de mesure")
-    by_freq = mean_vs_irr_by_frequency(adjusted[ticker])
+    st.subheader(f"{ticker} : rendement par unité de temps selon la période de mesure")
+    by_freq = rates_per_unit_time(adjusted[ticker])
+    limit = continuous_growth_rate(adjusted[ticker])
     st.dataframe(
-        by_freq.style.format("{:.2%}").format("{:.0f}", subset=["Nb de périodes"]),
+        by_freq.style.format("{:.2%}")
+        .format("{:.0f}", subset=["Nb de périodes"])
+        .format("{:.4f}", subset=["Durée d'une période (années)"]),
         width="stretch",
     )
     fig = go.Figure()
-    fig.add_bar(x=by_freq.index, y=by_freq["Moyenne annualisée"],
-                name="Moyenne arithmétique (annualisée)")
-    fig.add_bar(x=by_freq.index, y=by_freq["TRI annualisé"], name="TRI (annualisé) = CAGR")
-    fig.update_yaxes(tickformat=".0%", title="Rendement annualisé")
-    fig.update_layout(height=330, barmode="group", legend={"orientation": "h", "y": -0.2})
+    fig.add_scatter(x=by_freq.index, y=by_freq["Moyenne / durée"], mode="lines+markers",
+                    name="Rendement moyen / durée")
+    fig.add_scatter(x=by_freq.index, y=by_freq["CAGR / durée"], mode="lines+markers",
+                    name="CAGR / durée")
+    fig.add_hline(y=limit, line_dash="dot", line_color="grey",
+                  annotation_text=f"limite du CAGR : ln(f(tₙ)/f(t₀)) / T = {limit:.1%}")
+    fig.update_yaxes(tickformat=".0%", title="Taux par an", range=[0, 1.5 * by_freq.iloc[1, 5]])
+    fig.update_xaxes(title="Période de mesure (de la plus longue à la plus courte)")
+    fig.update_layout(height=380, legend={"orientation": "h", "y": -0.35})
     st.plotly_chart(fig, width="stretch")
     st.caption(
-        "Le TRI annualisé est identique quelle que soit la fréquence : c'est le CAGR. "
-        "La moyenne arithmétique le dépasse (écart ≈ σ²/2 par période, la « volatility "
-        "drag ») et s'en rapproche quand les périodes s'allongent. Sur une seule période, "
-        "les deux sont égaux au rendement total. Avec peu de périodes (annuel : ~12), la "
-        "moyenne devient bruitée et la convergence n'est plus régulière."
+        "Chaque taux est divisé par la durée de sa période (en années) pour être comparable. "
+        "Quand la période raccourcit, le CAGR / durée décroît vers le taux de croissance "
+        "continu ln(f(tₙ)/f(t₀)) / T. Le rendement moyen / durée converge lui aussi, mais "
+        "vers une valeur plus élevée d'environ σ²/2 par an (la « volatility drag »). "
+        "La « période entière » sort du graphique : rendement total / nombre d'années."
     )
 
     st.subheader(f"{ticker} : rendements quotidiens")

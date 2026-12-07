@@ -43,25 +43,26 @@ def annualized_volatility(returns: pd.DataFrame) -> pd.Series:
 
 
 FREQUENCIES = {  # libellé -> règle de découpage pandas (None = la période entière)
-    "Journalier": "D",
-    "Hebdomadaire": "W-FRI",
-    "Mensuel": "ME",
-    "Annuel": "YE",
     "Période entière": None,
+    "Annuel": "YE",
+    "Mensuel": "ME",
+    "Hebdomadaire": "W-FRI",
+    "Journalier": "D",
 }
 
 
-def mean_vs_irr_by_frequency(prices: pd.Series) -> pd.DataFrame:
-    """Rendement moyen (arithmétique) vs TRI (géométrique) selon la fréquence de mesure.
+def rates_per_unit_time(prices: pd.Series) -> pd.DataFrame:
+    """Rendement moyen et CAGR par période, puis ramenés par unité de temps (par an).
 
-    Pour chaque fréquence, on découpe la période en N sous-périodes (jours, semaines...),
-    avec le premier prix f(t0) comme point de départ, puis :
-    - moyenne arithmétique : (1/N) x somme des rendements des sous-périodes ;
-    - TRI par sous-période : (f(tn) / f(t0))^(1/N) - 1 (le taux constant équivalent).
-    Les deux sont aussi annualisés en composant : (1 + x)^(N / années) - 1.
+    Pour chaque fréquence, on découpe la période (T années) en N sous-périodes, de durée
+    moyenne T / N années, avec le premier prix f(t0) comme point de départ :
+    - CAGR par période    : g = (f(tn) / f(t0))^(1/N) - 1
+    - moyenne par période : m = (1/N) x somme des rendements des sous-périodes
+    On divise ensuite par la durée d'une période : g / (T/N) et m / (T/N).
 
-    Le TRI annualisé est le même à toutes les fréquences (c'est le CAGR) ; la moyenne
-    arithmétique annualisée le dépasse et s'en rapproche quand les périodes s'allongent.
+    Quand les périodes raccourcissent (N grand) :
+    - g / (T/N) décroît vers ln(f(tn) / f(t0)) / T, le taux de croissance continu ;
+    - m / (T/N) tend vers le rendement moyen instantané, plus élevé d'environ sigma^2 / 2.
     """
     prices = prices.dropna()
     years = (len(prices) - 1) / TRADING_DAYS
@@ -74,16 +75,24 @@ def mean_vs_irr_by_frequency(prices: pd.Series) -> pd.DataFrame:
             ends = prices.iloc[1:]
         else:
             ends = prices.resample(rule).last().dropna()
-        path = pd.concat([prices.iloc[[0]], ends])
-        period_returns = path.pct_change().dropna()
+        period_returns = pd.concat([prices.iloc[[0]], ends]).pct_change().dropna()
         n = len(period_returns)
+        duration = years / n
+        cagr = growth ** (1 / n) - 1
         mean = period_returns.mean()
-        irr = growth ** (1 / n) - 1
         rows[label] = {
             "Nb de périodes": n,
-            "Rendement moyen par période": mean,
-            "TRI par période": irr,
-            "Moyenne annualisée": (1 + mean) ** (n / years) - 1,
-            "TRI annualisé": (1 + irr) ** (n / years) - 1,
+            "Durée d'une période (années)": duration,
+            "CAGR par période": cagr,
+            "CAGR / durée": cagr / duration,
+            "Moyenne par période": mean,
+            "Moyenne / durée": mean / duration,
         }
     return pd.DataFrame(rows).T
+
+
+def continuous_growth_rate(prices: pd.Series) -> float:
+    """Limite de CAGR / durée quand la durée tend vers 0 : ln(f(tn) / f(t0)) / T."""
+    prices = prices.dropna()
+    years = (len(prices) - 1) / TRADING_DAYS
+    return float(np.log(prices.iloc[-1] / prices.iloc[0]) / years)

@@ -1,25 +1,28 @@
-"""Moyenne arithmétique vs TRI selon la fréquence."""
+"""Rendement moyen et CAGR ramenés par unité de temps."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from qsl.stats import mean_vs_irr_by_frequency
+from qsl.stats import continuous_growth_rate, rates_per_unit_time
 
 
-def test_mean_converges_to_irr_and_irr_is_invariant():
+def test_rates_per_unit_time_converge():
     rng = np.random.default_rng(0)
     dates = pd.bdate_range("2015-01-01", periods=2520)
     prices = pd.Series(100 * np.cumprod(1 + rng.normal(0.0005, 0.015, 2520)), index=dates)
 
-    table = mean_vs_irr_by_frequency(prices)
+    table = rates_per_unit_time(prices)
+    cagr_rate = table["CAGR / durée"]
 
-    # Le TRI annualisé (= CAGR) ne dépend pas de la fréquence de mesure.
-    assert table["TRI annualisé"].max() - table["TRI annualisé"].min() < 1e-9
-    # La moyenne arithmétique est toujours au moins égale au TRI...
-    assert (table["Moyenne annualisée"] >= table["TRI annualisé"] - 1e-12).all()
-    # ... et sur une seule période, les deux sont égaux au rendement total.
-    whole = table.loc["Période entière"]
+    # Plus les périodes sont courtes, plus CAGR / durée baisse...
+    assert cagr_rate.is_monotonic_decreasing
+    # ... vers le taux de croissance continu ln(f(tn) / f(t0)) / T.
+    assert cagr_rate["Journalier"] == pytest.approx(continuous_growth_rate(prices), abs=1e-3)
+    # La moyenne arithmétique reste au-dessus, d'environ sigma^2 / 2 par an.
+    gap = table.loc["Journalier", "Moyenne / durée"] - cagr_rate["Journalier"]
+    assert gap == pytest.approx(0.015**2 / 2 * 252, abs=0.01)
+    # Sur une seule période, moyenne et CAGR sont égaux au rendement total.
     total = prices.iloc[-1] / prices.iloc[0] - 1
-    assert whole["Rendement moyen par période"] == pytest.approx(total)
-    assert whole["TRI par période"] == pytest.approx(total)
+    assert table.loc["Période entière", "CAGR par période"] == pytest.approx(total)
+    assert table.loc["Période entière", "Moyenne par période"] == pytest.approx(total)
