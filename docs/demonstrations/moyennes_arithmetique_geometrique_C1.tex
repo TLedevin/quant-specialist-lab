@@ -1,12 +1,14 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[french]{babel}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=2.5cm]{geometry}
 
 \newtheorem{theoreme}{Théorème}
 \newtheorem{lemme}{Lemme}
+\newtheorem{proposition}{Proposition}
 \theoremstyle{definition}
 \newtheorem{definition}{Définition}
 \theoremstyle{remark}
@@ -137,26 +139,139 @@ $f(t_0), \dots, f(t_n)$ : c'est l'hypothèse $\mathcal{C}^1$ qui rend sa limite 
 du chemin (voir la conclusion pour un contre-exemple hors du cadre $\mathcal{C}^1$).
 \end{remarque}
 
-\section{Conclusion et cas stochastique}
+\section{D'où vient l'écart entre les deux moyennes}
 
-Les deux lemmes donnent le théorème : sous l'hypothèse $\mathcal{C}^1$, les moyennes
-arithmétique et géométrique par unité de temps convergent vers la même limite, le taux de croissance continu
-$\frac{1}{T} \ln \frac{f(T)}{f(0)}$.
+Les deux lemmes donnent le théorème dans le cas $\mathcal{C}^1$. Cette section explique
+\emph{pourquoi} les deux moyennes coïncident à la limite, et ce qui change quand le prix
+n'est plus $\mathcal{C}^1$.
 
-L'argument repose sur le fait que, pour $f$ de classe $\mathcal{C}^1$, les rendements sont
-d'ordre $\Delta_n$ : $|r_k| \leq \frac{\max |f'|}{m} \, \Delta_n$. On a alors
+\subsection{Une identité exacte}
+
+On note $L = \ln \frac{f(T)}{f(0)}$ et $\ell_k = \ln(1 + r_k) = \ln f(t_{k+1}) - \ln f(t_k)$
+le rendement logarithmique de la période $k$. La somme des $\ell_k$ est télescopique :
 \[
-  \sum_{k=0}^{n-1} r_k^2 \;\leq\; n \left( \frac{\max |f'|}{m} \right)^{2} \Delta_n^2
-  \;=\; \left( \frac{\max |f'|}{m} \right)^{2} T \, \Delta_n \;\longrightarrow\; 0 .
+  \sum_{k=0}^{n-1} \ell_k = \ln f(T) - \ln f(0) = L .
 \]
-Pour un prix modélisé par un processus stochastique de volatilité $\sigma$, les rendements
-sont d'ordre $\sigma \sqrt{\Delta_n}$ et $\sum_k r_k^2 \to \sigma^2 T$. L'hypothèse
-$\mathcal{C}^1$ n'est plus vérifiée, et le développement
-$\ln(1 + r) = r - \frac{r^2}{2} + O(r^3)$ donne
+Comme $r_k = e^{\ell_k} - 1$, on obtient, sans aucune approximation,
 \[
-  \sum_{k=0}^{n-1} r_k - \ln \frac{f(T)}{f(0)} \;\longrightarrow\; \frac{\sigma^2 T}{2},
+  \sum_{k=0}^{n-1} r_k - L = \sum_{k=0}^{n-1} \left( e^{\ell_k} - 1 - \ell_k \right).
 \]
-soit, après division par $T$, un écart de $\sigma^2/2$ par unité de temps entre
-$\mu_n / \Delta_n$ et $\alpha_n / \Delta_n$.
+La formule de Taylor-Lagrange à l'ordre 2 donne, pour tout réel $x$,
+$e^x - 1 - x = \frac{x^2}{2} + R(x)$ avec $|R(x)| \leq \frac{|x|^3}{6} e^{|x|}$. En notant
+$M_n = \max_k |\ell_k|$ :
+\[
+  \sum_{k=0}^{n-1} r_k - L = \frac{1}{2} \sum_{k=0}^{n-1} \ell_k^2 + E_n,
+  \qquad
+  |E_n| \leq \frac{M_n e^{M_n}}{6} \sum_{k=0}^{n-1} \ell_k^2 .
+\]
+
+\begin{proposition}
+Soit $f$ continue et strictement positive sur $[0,T]$. Si $\sum_k \ell_k^2 \to Q$, alors
+\[
+  \frac{\mu_n}{\Delta_n} - \frac{\alpha_n}{\Delta_n} \;\longrightarrow\; \frac{Q}{2T} .
+\]
+\end{proposition}
+
+\begin{proof}
+$\ln f$ est continue sur le compact $[0,T]$, donc uniformément continue (Heine). Les points
+$t_k$ et $t_{k+1}$ sont à distance $\Delta_n \to 0$, donc $M_n \to 0$ (même argument qu'à
+l'étape 3 du lemme 1). Par suite $E_n \to 0$ et $\sum_k r_k - L \to Q/2$. On divise par $T$ :
+$\mu_n / \Delta_n - L/T \to Q/(2T)$. Le lemme 2 donne $\alpha_n / \Delta_n - L/T \to 0$
+(il n'utilise que $f(0)$ et $f(T)$), et on fait la différence.
+\end{proof}
+
+Tout se ramène donc à la somme des carrés des rendements logarithmiques, $\sum_k \ell_k^2$.
+
+\subsection{Cas $\mathcal{C}^1$ : $Q = 0$}
+
+« Les rendements sont de l'ordre de $\Delta_n$ » signifie précisément : il existe une
+constante $K$, indépendante de $n$ et de $k$, telle que $|\ell_k| \leq K \Delta_n$.
+
+\begin{proof}[Preuve]
+$g = \ln f$ est de classe $\mathcal{C}^1$, de dérivée $g' = f'/f$. Par les accroissements
+finis, il existe $d_k \in \, ]t_k, t_{k+1}[$ tel que
+\[
+  \ell_k = g(t_{k+1}) - g(t_k) = g'(d_k) \, \Delta_n .
+\]
+$g'$ est continue sur le compact $[0,T]$, donc bornée : on pose
+$K = \max_{[0,T]} |g'| \leq \frac{\max |f'|}{m}$. D'où $|\ell_k| \leq K \Delta_n$ pour tout $k$, et
+\[
+  \sum_{k=0}^{n-1} \ell_k^2 \;\leq\; n \, K^2 \Delta_n^2 \;=\; K^2 \, T \, \Delta_n
+  \;\longrightarrow\; 0 . \qedhere
+\]
+\end{proof}
+
+On a $n$ termes, chacun de taille $\Delta_n^2$ : leur somme est de taille
+$n \Delta_n^2 = T \Delta_n$ et disparaît. La proposition redonne alors le théorème.
+Le point clé est que la pente $g'$ est bornée : sur un intervalle de longueur $\Delta_n$,
+$\ln f$ ne peut pas bouger de plus de $K \Delta_n$.
+
+\subsection{Cas stochastique : $Q = \sigma^2 T$}
+
+\begin{definition}[Mouvement brownien]
+Un mouvement brownien standard $(W_t)_{t \geq 0}$ est un processus aléatoire tel que
+$W_0 = 0$, dont les trajectoires $t \mapsto W_t$ sont continues, et dont les accroissements
+sur des intervalles disjoints sont indépendants, avec $W_t - W_s \sim \mathcal{N}(0, t - s)$
+pour $s < t$.
+\end{definition}
+
+\textbf{Modèle.} On suppose que le log-prix suit une dérive $\nu$ et une volatilité
+$\sigma > 0$ constantes :
+\[
+  \ln f(t) = \ln f(0) + \nu \, t + \sigma \, W_t .
+\]
+Les trajectoires de $W$ sont continues mais nulle part dérivables : $f$ est continue et
+strictement positive, mais pas $\mathcal{C}^1$, et la sous-section précédente ne s'applique pas.
+
+\textbf{Taille des rendements.} Les accroissements de $W$ sur les $n$ périodes donnent
+\[
+  \ell_k = \nu \, \Delta_n + \sigma \, (W_{t_{k+1}} - W_{t_k})
+         = \nu \, \Delta_n + \sigma \sqrt{\Delta_n} \, Z_k,
+  \qquad
+  Z_k = \frac{W_{t_{k+1}} - W_{t_k}}{\sqrt{\Delta_n}} .
+\]
+Par définition du mouvement brownien, les $Z_k$ sont indépendants et de loi
+$\mathcal{N}(0, 1)$. Le terme aléatoire $\sigma \sqrt{\Delta_n} Z_k$ a un écart-type
+$\sigma \sqrt{\Delta_n}$ : c'est le sens de « les rendements sont de l'ordre de
+$\sigma \sqrt{\Delta_n}$ ». Quand $\Delta_n \to 0$, $\sqrt{\Delta_n}$ est beaucoup plus
+grand que $\Delta_n$ (par exemple, pour un jour, $\Delta_n = 1/252 \approx 0{,}004$ et
+$\sqrt{\Delta_n} \approx 0{,}063$). Aucune constante $K$ ne peut donc vérifier
+$|\ell_k| \leq K \Delta_n$ : c'est exactement ce que la régularité $\mathcal{C}^1$ interdisait.
+
+\textbf{Somme des carrés.} En développant $\ell_k^2$ :
+\[
+  \sum_{k=0}^{n-1} \ell_k^2
+  = \underbrace{\sigma^2 \Delta_n \sum_{k} Z_k^2}_{A_n}
+  + \underbrace{2 \nu \sigma \Delta_n^{3/2} \sum_{k} Z_k}_{B_n}
+  + \underbrace{\nu^2 \, n \, \Delta_n^2}_{C_n} .
+\]
+On utilise $\mathbb{E}[Z_k] = 0$, $\mathbb{E}[Z_k^2] = 1$, $\mathbb{E}[Z_k^4] = 3$, donc
+$\operatorname{Var}(Z_k^2) = 3 - 1 = 2$, et l'indépendance des $Z_k$ (la variance d'une somme
+de variables indépendantes est la somme des variances).
+\begin{itemize}
+  \item $\mathbb{E}[A_n] = \sigma^2 \Delta_n \, n = \sigma^2 T$ et
+        $\operatorname{Var}(A_n) = \sigma^4 \Delta_n^2 \cdot 2n = \frac{2 \sigma^4 T^2}{n} \to 0$.
+  \item $\mathbb{E}[B_n] = 0$ et
+        $\operatorname{Var}(B_n) = 4 \nu^2 \sigma^2 \Delta_n^3 \, n = 4 \nu^2 \sigma^2 T \, \Delta_n^2 \to 0$.
+  \item $C_n = \nu^2 \, T \, \Delta_n \to 0$.
+\end{itemize}
+Par l'inégalité de Bienaymé-Tchebychev,
+$\mathbb{P}(|X - \mathbb{E}X| > \varepsilon) \leq \operatorname{Var}(X) / \varepsilon^2$,
+donc $A_n \to \sigma^2 T$ et $B_n \to 0$ en probabilité\footnote{$X_n \to X$ en probabilité
+signifie : pour tout $\varepsilon > 0$, $\mathbb{P}(|X_n - X| > \varepsilon) \to 0$.}. Ainsi
+\[
+  \sum_{k=0}^{n-1} \ell_k^2 \;\longrightarrow\; \sigma^2 T \quad \text{en probabilité}.
+\]
+On a $n$ termes, chacun de taille $\sigma^2 \Delta_n$ : leur somme vaut environ
+$n \sigma^2 \Delta_n = \sigma^2 T$ et ne disparaît pas.
+
+\textbf{Conclusion.} Les trajectoires sont continues, donc $M_n \to 0$ comme dans la
+proposition, et la même preuve (en probabilité) donne
+\[
+  \frac{\mu_n}{\Delta_n} - \frac{\alpha_n}{\Delta_n} \;\longrightarrow\; \frac{\sigma^2}{2}
+  \quad \text{en probabilité}.
+\]
+La moyenne arithmétique par unité de temps dépasse la moyenne géométrique de $\sigma^2/2$,
+même quand le pas de temps tend vers $0$.
 
 \end{document}
