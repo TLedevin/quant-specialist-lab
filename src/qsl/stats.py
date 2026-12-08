@@ -52,17 +52,17 @@ FREQUENCIES = {  # libellé -> règle de découpage pandas (None = la période e
 
 
 def rates_per_unit_time(prices: pd.Series) -> pd.DataFrame:
-    """Rendement moyen et CAGR par période, puis ramenés par unité de temps (par an).
+    """Moyennes arithmétique et géométrique des rendements, ramenées par unité de temps.
 
     Pour chaque fréquence, on découpe la période (T années) en N sous-périodes, de durée
     moyenne T / N années, avec le premier prix f(t0) comme point de départ :
-    - CAGR par période    : g = (f(tn) / f(t0))^(1/N) - 1
-    - moyenne par période : m = (1/N) x somme des rendements des sous-périodes
+    - moyenne géométrique  : g = (f(tn) / f(t0))^(1/N) - 1, i.e. (1+g)^N = prod (1 + r_k)
+    - moyenne arithmétique : m = (1/N) x somme des rendements des sous-périodes
     On divise ensuite par la durée d'une période : g / (T/N) et m / (T/N).
 
     Quand les périodes raccourcissent (N grand) :
     - g / (T/N) décroît vers ln(f(tn) / f(t0)) / T, le taux de croissance continu ;
-    - m / (T/N) tend vers le rendement moyen instantané, plus élevé d'environ sigma^2 / 2.
+    - m / (T/N) converge aussi, plus élevé d'environ sigma^2 / 2.
     """
     prices = prices.dropna()
     years = (len(prices) - 1) / TRADING_DAYS
@@ -78,21 +78,21 @@ def rates_per_unit_time(prices: pd.Series) -> pd.DataFrame:
         period_returns = pd.concat([prices.iloc[[0]], ends]).pct_change().dropna()
         n = len(period_returns)
         duration = years / n
-        cagr = growth ** (1 / n) - 1
+        geometric = growth ** (1 / n) - 1
         mean = period_returns.mean()
         rows[label] = {
             "Nb de périodes": n,
             "Durée d'une période (années)": duration,
-            "CAGR par période": cagr,
-            "CAGR / durée": cagr / duration,
-            "Moyenne par période": mean,
-            "Moyenne / durée": mean / duration,
+            "Moyenne géométrique par période": geometric,
+            "Moyenne géométrique / durée": geometric / duration,
+            "Moyenne arithmétique par période": mean,
+            "Moyenne arithmétique / durée": mean / duration,
         }
     return pd.DataFrame(rows).T
 
 
 def continuous_growth_rate(prices: pd.Series) -> float:
-    """Limite de CAGR / durée quand la durée tend vers 0 : ln(f(tn) / f(t0)) / T."""
+    """Limite de moyenne géométrique / durée quand la durée tend vers 0 : ln(f(tn) / f(t0)) / T."""
     prices = prices.dropna()
     years = (len(prices) - 1) / TRADING_DAYS
     return float(np.log(prices.iloc[-1] / prices.iloc[0]) / years)

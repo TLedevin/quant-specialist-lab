@@ -12,7 +12,7 @@
 \theoremstyle{remark}
 \newtheorem*{remarque}{Remarque}
 
-\title{Rendement moyen et CAGR par unité de temps :\\ équivalence dans le cas $\mathcal{C}^1$}
+\title{Moyennes arithmétique et géométrique des rendements par unité de temps :\\ équivalence dans le cas $\mathcal{C}^1$}
 \date{}
 
 \begin{document}
@@ -26,44 +26,45 @@ $n$ périodes de même durée :
 \[
   \Delta_n = \frac{T}{n}, \qquad t_k = k \, \Delta_n \quad (k = 0, \dots, n).
 \]
-
-\begin{definition}[Rendement moyen]
 Le rendement de la période $k$ est
 $\displaystyle r_k = \frac{f(t_{k+1}) - f(t_k)}{f(t_k)}$.
-Le rendement moyen par période et sa version cumulée sur $[0,T]$ sont
+
+\begin{definition}[Moyenne arithmétique]
 \[
-  \mu_n = \frac{1}{n} \sum_{k=0}^{n-1} r_k,
-  \qquad
-  \tilde{\mu}_n = n \, \mu_n = \sum_{k=0}^{n-1} r_k .
+  \mu_n = \frac{1}{n} \sum_{k=0}^{n-1} r_k .
 \]
 \end{definition}
 
-\begin{definition}[CAGR par période]
-Le CAGR par période est l'unique $\alpha_n > -1$ tel que
-$\displaystyle (1 + \alpha_n)^n = \frac{f(T)}{f(0)}$.
-On note $\tilde{\alpha}_n = n \, \alpha_n$ sa version cumulée sur $[0,T]$.
+\begin{definition}[Moyenne géométrique]
+C'est l'unique $\alpha_n > -1$ tel que
+\[
+  (1 + \alpha_n)^n = \prod_{k=0}^{n-1} (1 + r_k) = \frac{f(T)}{f(0)} .
+\]
+C'est le rendement constant par période qui produit la même croissance que la suite
+$(r_k)$. Quand la période dure un an, $\alpha_n$ est le CAGR.
 \end{definition}
 
-Le rendement par unité de temps (par an si $T$ est exprimé en années) s'obtient en
-divisant par la durée de la période :
-$\mu_n / \Delta_n = \tilde{\mu}_n / T$ et $\alpha_n / \Delta_n = \tilde{\alpha}_n / T$.
-Il suffit donc de comparer les limites de $\tilde{\mu}_n$ et de $\tilde{\alpha}_n$.
+Pour comparer des périodes de durées différentes, on ramène chaque moyenne par unité de
+temps (par an si $T$ est en années) en la divisant par la durée d'une période :
+\[
+  \frac{\mu_n}{\Delta_n} = \frac{1}{T} \sum_{k=0}^{n-1} r_k ,
+  \qquad
+  \frac{\alpha_n}{\Delta_n} = \frac{n \, \alpha_n}{T} .
+\]
 
 \begin{theoreme}
 Si $f$ est de classe $\mathcal{C}^1$ sur $[0,T]$ et à valeurs strictement positives, alors
 \[
-  \lim_{n \to +\infty} \tilde{\mu}_n
-  \;=\; \lim_{n \to +\infty} \tilde{\alpha}_n
-  \;=\; \ln \frac{f(T)}{f(0)} .
+  \lim_{n \to +\infty} \frac{\mu_n}{\Delta_n}
+  \;=\; \lim_{n \to +\infty} \frac{\alpha_n}{\Delta_n}
+  \;=\; \frac{1}{T} \ln \frac{f(T)}{f(0)} .
 \]
-Autrement dit, le rendement moyen et le CAGR, ramenés par unité de temps, ont la même
-limite $\dfrac{1}{T} \ln \dfrac{f(T)}{f(0)}$ quand le pas de temps tend vers $0$.
 \end{theoreme}
 
-\section{Limite du rendement moyen}
+\section{Limite de la moyenne arithmétique}
 
 \begin{lemme}
-$\displaystyle \lim_{n \to +\infty} \tilde{\mu}_n = \ln \frac{f(T)}{f(0)}$.
+$\displaystyle \lim_{n \to +\infty} \frac{\mu_n}{\Delta_n} = \frac{1}{T} \ln \frac{f(T)}{f(0)}$.
 \end{lemme}
 
 \begin{proof}
@@ -71,8 +72,10 @@ $\displaystyle \lim_{n \to +\infty} \tilde{\mu}_n = \ln \frac{f(T)}{f(0)}$.
 Comme $f$ est dérivable sur $]t_k, t_{k+1}[$ et continue sur $[t_k, t_{k+1}]$, il existe
 $c_k \in \, ]t_k, t_{k+1}[$ tel que $f(t_{k+1}) - f(t_k) = f'(c_k)\, \Delta_n$. D'où
 \[
-  \tilde{\mu}_n = \sum_{k=0}^{n-1} \Delta_n \, \frac{f'(c_k)}{f(t_k)} .
+  \frac{\mu_n}{\Delta_n} = \frac{1}{T} \sum_{k=0}^{n-1} \Delta_n \, \frac{f'(c_k)}{f(t_k)} .
 \]
+On note $S_n = T \mu_n / \Delta_n = \sum_k \Delta_n \, f'(c_k) / f(t_k)$ ; il suffit de montrer
+que $S_n \to \ln \frac{f(T)}{f(0)}$.
 
 \textbf{Étape 2 : minoration de $f$.}
 $f$ est continue sur le compact $[0, T]$ et à valeurs strictement positives : elle atteint
@@ -91,12 +94,12 @@ $f'$ est continue sur le compact $[0,T]$, donc uniformément continue (théorèm
 Soit $\varepsilon > 0$ et $\delta$ associé. Pour $n \geq T/\delta$, on a
 $|c_k - t_k| \leq \Delta_n \leq \delta$ pour tout $k$, donc
 \[
-  |\tilde{\mu}_n - \eta_n|
+  |S_n - \eta_n|
   \;\leq\; \sum_{k=0}^{n-1} \Delta_n \, \frac{|f'(c_k) - f'(t_k)|}{f(t_k)}
   \;\leq\; \sum_{k=0}^{n-1} \Delta_n \, \frac{\varepsilon}{m}
   \;=\; \frac{T \, \varepsilon}{m} .
 \]
-Comme $\varepsilon$ est arbitraire, $\tilde{\mu}_n - \eta_n \to 0$.
+Comme $\varepsilon$ est arbitraire, $S_n - \eta_n \to 0$.
 
 \textbf{Étape 4 : somme de Riemann.}
 La fonction $g = f'/f$ est continue sur $[0,T]$, et $\eta_n$ est sa somme de Riemann
@@ -105,15 +108,15 @@ La fonction $g = f'/f$ est continue sur $[0,T]$, et $\eta_n$ est sa somme de Rie
   \lim_{n \to +\infty} \eta_n = \int_0^T \frac{f'(t)}{f(t)} \, dt
   = \Big[ \ln f(t) \Big]_0^T = \ln \frac{f(T)}{f(0)} .
 \]
-On conclut avec l'étape 3 : $\tilde{\mu}_n = \eta_n + (\tilde{\mu}_n - \eta_n)
-\to \ln \dfrac{f(T)}{f(0)}$.
+On conclut avec l'étape 3 : $S_n = \eta_n + (S_n - \eta_n)
+\to \ln \dfrac{f(T)}{f(0)}$, puis on divise par $T$.
 \end{proof}
 
-\section{Limite du CAGR}
+\section{Limite de la moyenne géométrique}
 
 \begin{lemme}
-$\displaystyle \tilde{\alpha}_n = \ln \frac{f(T)}{f(0)} + O\!\left(\frac{1}{n}\right)$,
-et en particulier $\displaystyle \lim_{n \to +\infty} \tilde{\alpha}_n = \ln \frac{f(T)}{f(0)}$.
+$\displaystyle \frac{\alpha_n}{\Delta_n} = \frac{1}{T} \ln \frac{f(T)}{f(0)} + O\!\left(\frac{1}{n}\right)$,
+et en particulier $\displaystyle \lim_{n \to +\infty} \frac{\alpha_n}{\Delta_n} = \frac{1}{T} \ln \frac{f(T)}{f(0)}$.
 \end{lemme}
 
 \begin{proof}
@@ -121,21 +124,21 @@ On note $L = \ln \dfrac{f(T)}{f(0)}$. De $(1 + \alpha_n)^n = e^{L}$, on tire
 $n \ln(1 + \alpha_n) = L$, donc $\alpha_n = e^{L/n} - 1$. Le développement limité
 $e^x = 1 + x + \frac{x^2}{2} + o(x^2)$ en $x = L/n \to 0$ donne
 \[
-  \tilde{\alpha}_n = n \left( e^{L/n} - 1 \right)
-  = L + \frac{L^2}{2n} + o\!\left(\frac{1}{n}\right)
-  = L + O\!\left(\frac{1}{n}\right). \qedhere
+  \frac{\alpha_n}{\Delta_n} = \frac{n}{T} \left( e^{L/n} - 1 \right)
+  = \frac{L}{T} + \frac{L^2}{2nT} + o\!\left(\frac{1}{n}\right)
+  = \frac{L}{T} + O\!\left(\frac{1}{n}\right). \qedhere
 \]
 \end{proof}
 
 \begin{remarque}
-Ce lemme n'utilise que les valeurs $f(0)$ et $f(T)$ : la limite du CAGR ne dépend pas de la
-régularité de $f$. C'est la limite du rendement moyen qui en dépend.
+Ce lemme n'utilise que les valeurs $f(0)$ et $f(T)$ : la limite de la moyenne géométrique ne dépend pas de la
+régularité de $f$. C'est la limite de la moyenne arithmétique qui en dépend.
 \end{remarque}
 
 \section{Conclusion et cas stochastique}
 
-Les deux lemmes donnent le théorème : sous l'hypothèse $\mathcal{C}^1$, le rendement moyen
-et le CAGR par unité de temps convergent vers la même limite, le taux de croissance continu
+Les deux lemmes donnent le théorème : sous l'hypothèse $\mathcal{C}^1$, les moyennes
+arithmétique et géométrique par unité de temps convergent vers la même limite, le taux de croissance continu
 $\frac{1}{T} \ln \frac{f(T)}{f(0)}$.
 
 L'argument repose sur le fait que, pour $f$ de classe $\mathcal{C}^1$, les rendements sont
@@ -149,8 +152,9 @@ sont d'ordre $\sigma \sqrt{\Delta_n}$ et $\sum_k r_k^2 \to \sigma^2 T$. L'hypoth
 $\mathcal{C}^1$ n'est plus vérifiée, et le développement
 $\ln(1 + r) = r - \frac{r^2}{2} + O(r^3)$ donne
 \[
-  \tilde{\mu}_n - \ln \frac{f(T)}{f(0)} \;\longrightarrow\; \frac{\sigma^2 T}{2},
+  \sum_{k=0}^{n-1} r_k - \ln \frac{f(T)}{f(0)} \;\longrightarrow\; \frac{\sigma^2 T}{2},
 \]
-soit un écart de $\sigma^2/2$ par unité de temps entre rendement moyen et CAGR.
+soit, après division par $T$, un écart de $\sigma^2/2$ par unité de temps entre
+$\mu_n / \Delta_n$ et $\alpha_n / \Delta_n$.
 
 \end{document}

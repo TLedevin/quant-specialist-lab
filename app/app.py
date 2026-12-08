@@ -145,7 +145,7 @@ with tab_returns:
     st.caption("Remarquez les périodes agitées qui se regroupent (2020, 2022) : "
                "c'est le clustering de volatilité, qu'on étudiera juste après.")
 
-# --- Onglet 3 : rendement par unité de temps (moyenne vs CAGR) ---
+# --- Onglet 3 : rendement par unité de temps (moyenne arithmétique vs géométrique) ---
 with tab_rates:
     st.subheader(f"{ticker} : rendement par unité de temps selon la période de mesure")
     by_freq = rates_per_unit_time(adjusted[ticker])
@@ -157,20 +157,20 @@ with tab_rates:
         width="stretch",
     )
     fig = go.Figure()
-    fig.add_scatter(x=by_freq.index, y=by_freq["Moyenne / durée"], mode="lines+markers",
-                    name="Rendement moyen / durée")
-    fig.add_scatter(x=by_freq.index, y=by_freq["CAGR / durée"], mode="lines+markers",
-                    name="CAGR / durée")
+    fig.add_scatter(x=by_freq.index, y=by_freq["Moyenne arithmétique / durée"], mode="lines+markers",
+                    name="Moyenne arithmétique / durée")
+    fig.add_scatter(x=by_freq.index, y=by_freq["Moyenne géométrique / durée"], mode="lines+markers",
+                    name="Moyenne géométrique / durée")
     fig.add_hline(y=limit, line_dash="dot", line_color="grey",
-                  annotation_text=f"limite du CAGR : ln(f(tₙ)/f(t₀)) / T = {limit:.1%}")
+                  annotation_text=f"limite de la moyenne géométrique : ln(f(tₙ)/f(t₀)) / T = {limit:.1%}")
     fig.update_yaxes(tickformat=".0%", title="Taux par an", range=[0, 1.5 * by_freq.iloc[1, 5]])
     fig.update_xaxes(title="Période de mesure (de la plus longue à la plus courte)")
     fig.update_layout(height=380, legend={"orientation": "h", "y": -0.35})
     st.plotly_chart(fig, width="stretch")
     st.caption(
         "Chaque taux est divisé par la durée de sa période (en années) pour être comparable. "
-        "Quand la période raccourcit, le CAGR / durée décroît vers le taux de croissance "
-        "continu ln(f(tₙ)/f(t₀)) / T. Le rendement moyen / durée converge lui aussi, mais "
+        "Quand la période raccourcit, la moyenne géométrique / durée décroît vers le taux de croissance "
+        "continu ln(f(tₙ)/f(t₀)) / T. La moyenne arithmétique / durée converge elle aussi, mais "
         "vers une valeur plus élevée d'environ σ²/2 par an (la « volatility drag »). "
         "La « période entière » sort du graphique : rendement total / nombre d'années."
     )
