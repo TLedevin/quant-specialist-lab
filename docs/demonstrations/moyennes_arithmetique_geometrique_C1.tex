@@ -140,32 +140,39 @@ du chemin (voir la conclusion pour un contre-exemple hors du cadre $\mathcal{C}^
 
 \section{D'où vient l'écart entre les deux moyennes}
 
-Cette section explique simplement \emph{pourquoi} les deux moyennes coïncident dans le cas
-$\mathcal{C}^1$, et pourquoi elles diffèrent pour un prix aléatoire. On note
+On cherche à comprendre l'écart
+\[
+  D_n = \frac{\mu_n}{\Delta_n} - \frac{\alpha_n}{\Delta_n} ,
+\]
+nul à la limite dans le cas $\mathcal{C}^1$, mais pas pour un prix aléatoire. On note
 $L = \ln \frac{f(T)}{f(0)}$.
 
-\subsection{L'écart est donné par la somme des carrés des rendements}
+\subsection{Réécriture de l'écart}
 
-\textbf{Un fait exact.} Comme $1 + r_k = f(t_{k+1}) / f(t_k)$, le produit se simplifie :
+\textbf{Premier terme.} Comme $n \Delta_n = T$ :
+$\displaystyle \frac{\mu_n}{\Delta_n} = \frac{1}{n \Delta_n} \sum_k r_k = \frac{1}{T} \sum_k r_k$.
+
+\textbf{Second terme.} Par le lemme 2, $\displaystyle \frac{\alpha_n}{\Delta_n} = \frac{L}{T} + O\!\left(\frac{1}{n}\right)$.
+
+\textbf{Donc}
 \[
-  \sum_{k=0}^{n-1} \ln(1 + r_k) = \ln \prod_{k=0}^{n-1} \frac{f(t_{k+1})}{f(t_k)}
-  = \ln \frac{f(T)}{f(0)} = L .
+  D_n = \frac{1}{T} \left( \sum_k r_k - L \right) + O\!\left(\frac{1}{n}\right).
 \]
 
-\textbf{Une approximation.} Pour $r$ petit, $\ln(1 + r) \approx r - \frac{r^2}{2}$.
-En l'appliquant à chaque terme :
+\textbf{On écrit $L$ comme une somme sur les périodes.} Comme
+$1 + r_k = f(t_{k+1}) / f(t_k)$, le produit se simplifie :
 \[
-  L \approx \sum_k r_k - \frac{1}{2} \sum_k r_k^2
+  L = \ln \prod_{k=0}^{n-1} \frac{f(t_{k+1})}{f(t_k)} = \sum_{k=0}^{n-1} \ln(1 + r_k) ,
   \qquad \text{donc} \qquad
-  \sum_k r_k - L \approx \frac{1}{2} \sum_k r_k^2 .
+  D_n = \frac{1}{T} \sum_{k=0}^{n-1} \Big( r_k - \ln(1 + r_k) \Big) + O\!\left(\frac{1}{n}\right).
 \]
-On divise par $T$. À gauche, $\frac{1}{T} \sum_k r_k = \mu_n / \Delta_n$, et $L/T$ est la
-limite de $\alpha_n / \Delta_n$ (lemme 2). Donc, pour $n$ grand :
+
+\textbf{On approxime chaque terme.} Pour $r$ petit, $\ln(1 + r) \approx r - \frac{r^2}{2}$,
+donc $r - \ln(1 + r) \approx \frac{r^2}{2}$. Il reste
 \[
-  \boxed{\;\frac{\mu_n}{\Delta_n} - \frac{\alpha_n}{\Delta_n}
-  \;\approx\; \frac{1}{2T} \sum_{k=0}^{n-1} r_k^2\;}
+  \boxed{\; D_n \;\approx\; \frac{1}{2T} \sum_{k=0}^{n-1} r_k^2 \;}
 \]
-Toute la question est : \textbf{la somme des carrés $\sum_k r_k^2$ tend-elle vers $0$ ?}
+Toute la question est donc : \textbf{la somme des carrés $\sum_k r_k^2$ tend-elle vers $0$ ?}
 C'est une somme de $n$ termes. Si chaque $r_k^2$ est de taille $s_n$, la somme est de
 taille $n \, s_n$.
 
