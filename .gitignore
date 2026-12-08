@@ -8,3 +8,6 @@ build/
 # Runtime artefacts (production runs, backtests, local state)
 var/
 outputs/
+*.aux
+*.log
+*.out
