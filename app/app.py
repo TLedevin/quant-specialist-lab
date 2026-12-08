@@ -174,6 +174,10 @@ with tab_rates:
         "vers une valeur plus élevée d'environ σ²/2 par an (la « volatility drag »). "
         "La « période entière » sort du graphique : rendement total / nombre d'années."
     )
+    proof = (Path(__file__).resolve().parents[1] / "docs" / "demonstrations"
+             / "moyennes_arithmetique_geometrique_C1.pdf")
+    st.download_button("Démonstration (cas C¹, PDF)", proof.read_bytes(),
+                       file_name=proof.name, mime="application/pdf")
 
 
 # --- Onglet 4 : faits stylisés (bloc 1, notion 1) ---
