@@ -86,20 +86,31 @@ On pose
 \[
   \eta_n = \sum_{k=0}^{n-1} \Delta_n \, \frac{f'(t_k)}{f(t_k)} .
 \]
-$f'$ est continue sur le compact $[0,T]$, donc uniformément continue (théorème de Heine) :
+On mesure l'écart maximal de $f'$ entre deux points distants d'au plus $h$
+(module de continuité) :
 \[
-  \forall \varepsilon > 0, \; \exists \delta > 0, \; \forall s, u \in [0, T], \quad
-  |s - u| \leq \delta \implies |f'(s) - f'(u)| \leq \varepsilon .
+  \omega(h) = \sup_{\substack{s, u \in [0,T] \\ |s - u| \leq h}} |f'(s) - f'(u)| .
 \]
-Soit $\varepsilon > 0$ et $\delta$ associé. Pour $n \geq T/\delta$, on a
-$|c_k - t_k| \leq \Delta_n \leq \delta$ pour tout $k$, donc
+$f'$ est continue sur le compact $[0,T]$, donc uniformément continue (théorème de Heine),
+ce qui s'écrit exactement $\omega(h) \to 0$ quand $h \to 0$.
+
+Pour tout $k$, $c_k$ et $t_k$ sont dans le même intervalle $[t_k, t_{k+1}]$, donc
+$|c_k - t_k| \leq \Delta_n$ et $|f'(c_k) - f'(t_k)| \leq \omega(\Delta_n)$. D'où
 \[
   |S_n - \eta_n|
   \;\leq\; \sum_{k=0}^{n-1} \Delta_n \, \frac{|f'(c_k) - f'(t_k)|}{f(t_k)}
-  \;\leq\; \sum_{k=0}^{n-1} \Delta_n \, \frac{\varepsilon}{m}
-  \;=\; \frac{T \, \varepsilon}{m} .
+  \;\leq\; \sum_{k=0}^{n-1} \Delta_n \, \frac{\omega(\Delta_n)}{m}
+  \;=\; \frac{T}{m} \, \omega\!\left(\frac{T}{n}\right)
+  \;\xrightarrow[n \to +\infty]{}\; 0 .
 \]
-Comme $\varepsilon$ est arbitraire, $S_n - \eta_n \to 0$.
+
+\begin{remarque}
+On ne peut pas prendre directement $\varepsilon = 1/n$ : la continuité uniforme ne dit pas
+à quelle vitesse $\omega(h)$ tend vers $0$. Pour $f'(t) = \sqrt{t}$, on a
+$\omega(h) = \sqrt{h}$, et l'écart vaut $\sqrt{T/n}$, bien plus que $1/n$. Si $f$ est
+$\mathcal{C}^2$, l'inégalité des accroissements finis donne
+$\omega(h) \leq h \max |f''|$, et l'écart est bien en $O(1/n)$.
+\end{remarque}
 
 \textbf{Étape 4 : somme de Riemann.}
 La fonction $g = f'/f$ est continue sur $[0,T]$, et $\eta_n$ est sa somme de Riemann
