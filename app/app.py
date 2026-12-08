@@ -74,9 +74,10 @@ adjusted = window(data["yahoo_adj_close"])
 dividend = window(data["dividend"])
 split = window(data["split"])
 
-tab_prices, tab_returns, tab_facts = st.tabs(
-    ["Prix bruts vs ajustés", "Rendements et volatilité", "Faits stylisés"]
-)
+tab_prices, tab_returns, tab_rates, tab_facts = st.tabs([
+    "Prix bruts vs ajustés", "Rendements et volatilité",
+    "Rendement par unité de temps", "Faits stylisés",
+])
 
 # --- Onglet 1 : l'effet de l'ajustement ---
 with tab_prices:
@@ -136,6 +137,16 @@ with tab_returns:
                     "les variances s'additionnent.")
         st.latex(r"\sigma_{\text{annuelle}} = \sigma \times \sqrt{252}")
 
+    st.subheader(f"{ticker} : rendements quotidiens")
+    fig = go.Figure(go.Bar(x=returns.index, y=returns[ticker], marker_line_width=0))
+    fig.update_yaxes(tickformat=".0%", title="Rendement du jour")
+    fig.update_layout(height=350, bargap=0)
+    st.plotly_chart(fig, width="stretch")
+    st.caption("Remarquez les périodes agitées qui se regroupent (2020, 2022) : "
+               "c'est le clustering de volatilité, qu'on étudiera juste après.")
+
+# --- Onglet 3 : rendement par unité de temps (moyenne vs CAGR) ---
+with tab_rates:
     st.subheader(f"{ticker} : rendement par unité de temps selon la période de mesure")
     by_freq = rates_per_unit_time(adjusted[ticker])
     limit = continuous_growth_rate(adjusted[ticker])
@@ -164,15 +175,8 @@ with tab_returns:
         "La « période entière » sort du graphique : rendement total / nombre d'années."
     )
 
-    st.subheader(f"{ticker} : rendements quotidiens")
-    fig = go.Figure(go.Bar(x=returns.index, y=returns[ticker], marker_line_width=0))
-    fig.update_yaxes(tickformat=".0%", title="Rendement du jour")
-    fig.update_layout(height=350, bargap=0)
-    st.plotly_chart(fig, width="stretch")
-    st.caption("Remarquez les périodes agitées qui se regroupent (2020, 2022) : "
-               "c'est le clustering de volatilité, qu'on étudiera juste après.")
 
-# --- Onglet 3 : faits stylisés (bloc 1, notion 1) ---
+# --- Onglet 4 : faits stylisés (bloc 1, notion 1) ---
 with tab_facts:
     r = simple_returns(adjusted)[ticker]
 
