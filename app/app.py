@@ -23,8 +23,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import qsl.data
 import qsl.stats
 import qsl.stylized
+import qsl.volatility
 
-for _module in (qsl.data, qsl.stats, qsl.stylized):
+for _module in (qsl.data, qsl.stats, qsl.stylized, qsl.volatility):
     importlib.reload(_module)
 
 from qsl.data import load
@@ -45,6 +46,7 @@ from qsl.stylized import (
     standardize,
     student_reference_density,
 )
+from qsl.volatility import ewma_volatility, ewma_weights, half_life, rolling_volatility
 
 st.set_page_config(page_title="Quant Specialist Lab", layout="wide")
 
@@ -74,9 +76,9 @@ adjusted = window(data["yahoo_adj_close"])
 dividend = window(data["dividend"])
 split = window(data["split"])
 
-tab_prices, tab_returns, tab_rates, tab_facts = st.tabs([
+tab_prices, tab_returns, tab_rates, tab_facts, tab_vol = st.tabs([
     "Prix bruts vs ajustés", "Rendements et volatilité",
-    "Rendement par unité de temps", "Faits stylisés",
+    "Rendement par unité de temps", "Faits stylisés", "Volatilité glissante et EWMA",
 ])
 
 # --- Onglet 1 : l'effet de l'ajustement ---
@@ -275,3 +277,61 @@ with tab_facts:
     st.caption("Pointillés : zone où une autocorrélation est indiscernable du hasard. "
                "Celle de r y reste presque toujours ; celle de |r| en sort largement "
                "et décroît lentement : c'est le clustering de volatilité.")
+
+
+# --- Onglet 5 : volatilité glissante et EWMA (bloc 1, notion 2) ---
+with tab_vol:
+    r = simple_returns(adjusted)[ticker]
+    COLORS = ("#1f77b4", "#d62728")  # glissante, EWMA : mêmes couleurs dans les 2 graphiques
+    st.subheader(f"{ticker} : estimer la volatilité à chaque date")
+
+    c1, c2 = st.columns(2)
+    n_window = c1.select_slider("Fenêtre glissante N (jours)", [5, 10, 21, 63, 126, 252], 63)
+    lam = c2.select_slider("λ de l'EWMA", [0.80, 0.90, 0.94, 0.97, 0.99], 0.94)
+    c2.caption(f"Demi-vie : {half_life(lam):.1f} jours")
+
+    with st.expander("Définitions"):
+        st.markdown("**Volatilité glissante** : moyenne des $N$ derniers carrés de rendement, "
+                    "tous avec le même poids $1/N$.")
+        st.latex(r"\hat\sigma_t^2 = \frac{1}{N} \sum_{i=1}^{N} r_{t-i}^2")
+        st.markdown("**EWMA** : on met à jour l'estimation d'hier avec le dernier rendement.")
+        st.latex(r"\hat\sigma_t^2 = \lambda \, \hat\sigma_{t-1}^2 + (1-\lambda) \, r_{t-1}^2"
+                 r"\quad\Longleftrightarrow\quad"
+                 r"\hat\sigma_t^2 = \sum_{i=1}^{\infty} (1-\lambda)\lambda^{i-1} \, r_{t-i}^2")
+        st.markdown("La seconde forme s'obtient en remplaçant $\\hat\\sigma_{t-1}^2$ par sa "
+                    "propre formule, encore et encore ; les poids somment à 1. "
+                    "Demi-vie $h$ : $\\lambda^h = 1/2$, soit $h = \\ln(1/2) / \\ln\\lambda$.")
+        st.markdown("Dans les deux cas, on ne retire pas la moyenne (négligeable sur un jour), "
+                    "on n'utilise que le passé (jusqu'à $t-1$), et on annualise avec "
+                    "$\\sqrt{252}$.")
+
+    fig = go.Figure()
+    fig.add_scatter(x=r.index, y=r.abs() * np.sqrt(252), mode="markers", name="|r| × √252",
+                    marker={"size": 3, "color": "lightgrey"})
+    fig.add_scatter(x=r.index, y=rolling_volatility(r, n_window),
+                    name=f"Glissante, N = {n_window} j", line_color=COLORS[0])
+    fig.add_scatter(x=r.index, y=ewma_volatility(r, lam), name=f"EWMA, λ = {lam}",
+                    line_color=COLORS[1])
+    fig.update_yaxes(tickformat=".0%", title="Volatilité annualisée", range=[0, 1.5])
+    fig.update_layout(height=450, legend={"orientation": "h", "y": -0.15})
+    st.plotly_chart(fig, width="stretch")
+    st.caption("Zoomez sur un choc (mars 2020) : la courbe glissante reste haute pendant N "
+               "jours puis chute d'un coup quand le choc sort de la fenêtre ; l'EWMA "
+               "réagit vite puis décroît en douceur.")
+
+    st.markdown("**Poids donné au rendement d'il y a i jours**")
+    lags = np.arange(1, 253)
+    weights = pd.DataFrame({
+        f"Glissante, N = {n_window} j": np.where(lags <= n_window, 1 / n_window, 0.0),
+        f"EWMA, λ = {lam}": ewma_weights(lam, len(lags)),
+    }, index=lags)
+    fig = go.Figure()
+    for col, color in zip(weights, COLORS, strict=True):
+        fig.add_scatter(x=weights.index, y=weights[col], name=col, line_shape="hv",
+                        line_color=color)
+    fig.update_xaxes(title="Il y a i jours")
+    fig.update_yaxes(title="Poids")
+    fig.update_layout(height=320, legend={"orientation": "h", "y": -0.3})
+    st.plotly_chart(fig, width="stretch")
+    st.caption("Les deux courbes ont une aire de 1. La glissante tombe à zéro d'un coup "
+               "(effet de falaise) ; l'EWMA décroît géométriquement, d'un facteur λ par jour.")
