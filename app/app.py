@@ -294,7 +294,10 @@ with tab_vol:
         st.markdown("**Volatilité glissante** : moyenne des $N$ derniers carrés de rendement, "
                     "tous avec le même poids $1/N$.")
         st.latex(r"\hat\sigma_t^2 = \frac{1}{N} \sum_{i=1}^{N} r_{t-i}^2")
-        st.markdown("**EWMA** : on met à jour l'estimation d'hier avec le dernier rendement.")
+        st.markdown("**EWMA** (*Exponentially Weighted Moving Average*, moyenne mobile à "
+                    "pondération exponentielle) : on met à jour l'estimation d'hier avec le "
+                    "dernier rendement. Le poids d'un rendement est multiplié par $\\lambda$ "
+                    "à chaque jour de recul.")
         st.latex(r"\hat\sigma_t^2 = \lambda \, \hat\sigma_{t-1}^2 + (1-\lambda) \, r_{t-1}^2"
                  r"\quad\Longleftrightarrow\quad"
                  r"\hat\sigma_t^2 = \sum_{i=1}^{\infty} (1-\lambda)\lambda^{i-1} \, r_{t-i}^2")
